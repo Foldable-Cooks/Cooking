@@ -1,5 +1,8 @@
 package com.example.cookinggame;
 
+import android.content.Context;
+import android.hardware.Sensor;
+import android.hardware.SensorManager;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.LayoutInflater;
@@ -38,6 +41,14 @@ public class Gameplay extends AppCompatActivity {
     private View header;
     private GameStage stage;
 
+    //Sensor for shaking mechanic
+    private SensorManager sensorManager;
+    private Sensor accelerometer;
+    private ShakeDetector shakeDetector;
+
+    private int requiredShakes = 15;
+    private boolean shakeActive = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -70,7 +81,24 @@ public class Gameplay extends AppCompatActivity {
         cover.findViewById(R.id.stepDoneButton).setOnClickListener(v -> completeCurrentStep());
         header.findViewById(R.id.stepDoneButton).setOnClickListener(v -> completeCurrentStep());
 
+        //If shaker step, update the shaker when shook. If enough shakes, complete step
+        sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+        accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        shakeDetector = new ShakeDetector(count -> {
+            if (!shakeActive) return;
+
+            runOnUiThread(( )-> {
+                updateShakeProgress(count);
+
+                if (count >= requiredShakes) {
+                    shakeActive = false;
+                    completeCurrentStep();
+                }
+            });
+        });
+
         showCurrentStep();
+
     }
 
     // ---- For stages ----
@@ -198,10 +226,40 @@ public class Gameplay extends AppCompatActivity {
         return getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED);
     }
 
+    //Shaker step methods
+    public void startShakeStep(int required) {
+        if (shakeDetector == null) return;
+
+        requiredShakes = required;
+
+        shakeDetector.reset();
+        shakeActive = true;
+
+        updateShakeProgress(0);
+    }
+
+    public void stopShakeStep() {
+
+        shakeActive = false;
+
+        if (shakeDetector != null) {
+            shakeDetector.reset();
+        }
+    }
+
+    private void updateShakeProgress(int count) {
+        if (stage instanceof KitchenStage) {
+            ((KitchenStage) stage).showShakeProgress(count, requiredShakes);
+        }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
         if (stage != null) stage.onResume();
+        if (sensorManager != null && accelerometer != null && shakeDetector != null) {
+            sensorManager.registerListener(shakeDetector, accelerometer, SensorManager.SENSOR_DELAY_GAME);
+        }
     }
 
     @Override
@@ -210,6 +268,14 @@ public class Gameplay extends AppCompatActivity {
         super.onDestroy();
     }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+
+        if (sensorManager != null && shakeDetector != null){
+            sensorManager.unregisterListener(shakeDetector);
+        }
+    }
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         outState.putInt(KEY_STEP, stepIndex);

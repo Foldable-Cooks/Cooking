@@ -12,6 +12,7 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -42,6 +43,11 @@ public abstract class KitchenStage extends GameStage {
     protected ImageView stationImage;
     protected TextView stationLabel;
     protected FrameLayout stationItems;
+
+    protected ImageView blenderImage;
+    protected ImageView targetShakeImage;
+    protected ProgressBar shakeProgressBar;
+
     protected View stationHighlight;
     protected TextView stationMessage;
     protected TextView timerText;
@@ -94,6 +100,9 @@ public abstract class KitchenStage extends GameStage {
         stationImage = rightPage.findViewById(R.id.stationImage);
         stationLabel = rightPage.findViewById(R.id.stationLabel);
         stationItems = rightPage.findViewById(R.id.stationItems);
+        blenderImage = rightPage.findViewById(R.id.blenderImage);
+        targetShakeImage = rightPage.findViewById(R.id.targetShakeImage);
+        shakeProgressBar = rightPage.findViewById(R.id.shakeProgressBar);
         stationHighlight = rightPage.findViewById(R.id.stationHighlight);
         stationMessage = rightPage.findViewById(R.id.stationMessage);
         timerText = rightPage.findViewById(R.id.timerText);
@@ -145,6 +154,27 @@ public abstract class KitchenStage extends GameStage {
             }
             stationMessage.setText(R.string.kitchen_fold_to_split);
         }
+
+        game.stopShakeStep();
+        //If step is shake, run the shake detector
+        boolean isBlenderShake = step.action == Recipe.Action.SHAKE && step.station.imageRes == R.drawable.station_blender;
+        boolean isShake = step.action == Recipe.Action.SHAKE;
+
+        setShakeVisuals(isShake, isBlenderShake, step);
+
+        if (isShake) {
+            if (isBlenderShake) {
+                stationMessage.setText("Blending...");
+            }
+            else if (isLettuceShake(step)) {
+                stationMessage.setText("Shake the lettuce!");
+            }
+            else {
+                stationMessage.setText("Shake the bowl!");
+            }
+
+            game.startShakeStep(15);
+        }
     }
 
     @Override
@@ -170,6 +200,9 @@ public abstract class KitchenStage extends GameStage {
     @Override
     public void onExit() {
         handler.removeCallbacksAndMessages(null);
+
+        game.stopShakeStep();
+
         if (hinge != null) hinge.stop();
     }
 
@@ -357,4 +390,91 @@ public abstract class KitchenStage extends GameStage {
     private static int clamp(int value, int min, int max) {
         return Math.max(min, Math.min(value, Math.max(min, max)));
     }
+
+
+    //shaking progress
+    public void showShakeProgress(int count, int required) {
+        if (shakeProgressBar == null) return;
+
+        //temp testing
+        //stationMessage.setText("Shakes: " + count + "/" + required);
+
+        shakeProgressBar.setMax(required);
+        shakeProgressBar.setProgress(count);
+
+
+        if (count > 0) {
+            animateShaking();
+        }
+    }
+
+    //blender animation
+    private void animateShaking(){
+        View target = blenderShakeActive ? blenderImage : targetShakeImage;
+
+        if (target == null || target.getVisibility() != View.VISIBLE) return;
+
+        target.animate().cancel();
+
+        target.setRotation(0f);
+
+        target.animate().rotation(8f).setDuration(70).withEndAction(() ->
+                target.animate().rotation(-8f).setDuration(70).withEndAction(() ->
+                        target.animate().rotation(0f).setDuration(70).start()
+                ).start()
+        ).start();
+    }
+
+    //blender/shaking visibility
+    private boolean blenderShakeActive = false;
+    private void setShakeVisuals(boolean isShake, boolean isBlender, Recipe.Step step) {
+        blenderShakeActive = isShake && isBlender;
+
+        //blender only for blender shake steps
+        blenderImage.setVisibility(blenderShakeActive ? View.VISIBLE : View.GONE);
+
+        targetShakeImage.setVisibility(isShake && !isBlender ? View.VISIBLE : View.GONE);
+
+        stationItems.setVisibility(isShake ? View.GONE : View.VISIBLE);
+
+        if (isShake && !isBlender){
+            if (isLettuceShake(step)) {
+                targetShakeImage.setImageDrawable(FoodArt.ingredient(targetShakeImage.getContext(), "Lettuce"));
+            }
+            else {
+                targetShakeImage.setImageResource(R.drawable.bowl);
+            }
+        }
+
+        shakeProgressBar.setVisibility(isShake ? View.VISIBLE : View.GONE);
+
+        if (isShake) {
+            shakeProgressBar.setMax(15);
+            shakeProgressBar.setProgress(0);
+        }
+        else {
+            blenderImage.animate().cancel();
+            stationImage.animate().cancel();
+
+            blenderImage.setRotation(0f);
+            stationImage.setRotation(0f);
+
+            shakeProgressBar.setProgress(0);
+        }
+    }
+
+    private boolean isLettuceShake(Recipe.Step step){
+        if (step.text != null && step.text.toLowerCase().contains("lettuce")) {
+            return true;
+        }
+
+        for (String item : step.needs) {
+            if (item.toLowerCase().contains("lettuce")) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+    //Progress bar
 }

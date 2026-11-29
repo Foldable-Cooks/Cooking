@@ -44,6 +44,40 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
 
+            <!-- Image shaking -->
+            <ImageView
+                android:layout_width="180dp"
+                android:layout_height="180dp"
+                android:id="@+id/targetShakeImage"
+                android:layout_gravity="center"
+                android:scaleType="fitCenter"
+                android:visibility="gone"
+                android:contentDescription="Food being shaken" />
+
+            <!-- Blender appears only during blender shake step -->
+            <ImageView
+                android:layout_width="180dp"
+                android:layout_height="220dp"
+                android:id="@+id/blenderImage"
+                android:layout_gravity="center"
+                android:src="@drawable/blender"
+                android:scaleType="fitCenter"
+                android:visibility="gone"
+                android:contentDescription="Blender" />
+
+            <!-- Shake progress -->
+            <ProgressBar
+                android:layout_width="220dp"
+                android:layout_height="16dp"
+                android:id="@+id/shakeProgressBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="44dp"
+                android:max="15"
+                android:progress="0"
+                android:progressTint="@color/book_ink"
+                android:visibility="gone" />
+
             <View
                 android:id="@+id/stationHighlight"
                 android:layout_width="match_parent"

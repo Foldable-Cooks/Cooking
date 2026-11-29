@@ -45,12 +45,12 @@
             android:id="@+id/playButton"
             android:layout_width="200dp"
             android:layout_height="60dp"
-            android:text="START COOKING!"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="#354B38"
             android:backgroundTint="#E8D3A5"
-            android:elevation="4dp" />
+            android:elevation="4dp"
+            android:text="Start Cooking!"
+            android:textColor="#354B38"
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
