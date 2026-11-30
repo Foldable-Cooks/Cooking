@@ -44,6 +44,10 @@ public abstract class KitchenStage extends GameStage {
     protected TextView stationLabel;
     protected FrameLayout stationItems;
 
+    protected ImageView bowlImage;
+    protected ImageView panImage;
+    protected ImageView cupImage;
+
     protected ImageView blenderImage;
     protected ImageView targetShakeImage;
     protected ProgressBar shakeProgressBar;
@@ -100,6 +104,9 @@ public abstract class KitchenStage extends GameStage {
         stationImage = rightPage.findViewById(R.id.stationImage);
         stationLabel = rightPage.findViewById(R.id.stationLabel);
         stationItems = rightPage.findViewById(R.id.stationItems);
+        bowlImage = rightPage.findViewById(R.id.bowlImage);
+        panImage = rightPage.findViewById(R.id.panImage);
+        cupImage = rightPage.findViewById(R.id.cupImage);
         blenderImage = rightPage.findViewById(R.id.blenderImage);
         targetShakeImage = rightPage.findViewById(R.id.targetShakeImage);
         shakeProgressBar = rightPage.findViewById(R.id.shakeProgressBar);
@@ -148,6 +155,8 @@ public abstract class KitchenStage extends GameStage {
             stationSprites.clear();
         }
 
+        updateStationObject(step);
+
         timerText.setVisibility(step.action == Recipe.Action.TIMER ? View.VISIBLE : View.GONE);
         if (step.action == Recipe.Action.TIMER) {
             stationMessage.setText("Press DONE once you hear the timer ding!");
@@ -179,6 +188,7 @@ public abstract class KitchenStage extends GameStage {
         //If step is shake, run the shake detector
         boolean isBlenderShake = step.action == Recipe.Action.SHAKE && step.station.imageRes == R.drawable.station_blender;
         boolean isShake = step.action == Recipe.Action.SHAKE;
+        boolean isBlender = step.station.imageRes == R.drawable.station_blender;
 
         setShakeVisuals(isShake, isBlenderShake, step);
 
@@ -195,6 +205,9 @@ public abstract class KitchenStage extends GameStage {
 
             game.startShakeStep(15);
         }
+        else if (isBlender){
+            blenderImage.setVisibility(View.VISIBLE);
+        }
     }
 
     @Override
@@ -206,6 +219,31 @@ public abstract class KitchenStage extends GameStage {
         } else if (foldedForSplit) {
             // Opened again: show the fruit breaking in half.
             requestSplit();
+        }
+    }
+
+    //set background for bowl, pan, cup, blender
+    private void updateStationObject(Recipe.Step step) {
+        if (step == null || step.station == null) return;
+
+        bowlImage.setVisibility(View.GONE);
+        blenderImage.setVisibility(View.GONE);
+        panImage.setVisibility(View.GONE);
+        cupImage.setVisibility(View.GONE);
+
+        int background = step.station.imageRes;
+
+        if (background == R.drawable.station_bowl) {
+            bowlImage.setVisibility(View.VISIBLE);
+        }
+        else if (background == R.drawable.station_blender) {
+            blenderImage.setVisibility(View.VISIBLE);
+        }
+        else if (background == R.drawable.station_pan) {
+            panImage.setVisibility(View.VISIBLE);
+        }
+        else if (background == R.drawable.station_cup) {
+            cupImage.setVisibility(View.VISIBLE);
         }
     }
 
