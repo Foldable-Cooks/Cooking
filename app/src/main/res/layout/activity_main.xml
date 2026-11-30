@@ -1,45 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
     android:background="#EDE4D1"
+    android:gravity="center"
+    android:orientation="vertical"
     android:padding="24dp"
     tools:context=".MainActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
         android:layout_margin="12dp"
+        android:layout_weight="1"
         android:background="@drawable/main_cover"
-        android:orientation="vertical"
+        android:elevation="8dp"
         android:gravity="center"
-        android:padding="24dp"
-        android:elevation="8dp" >
+        android:orientation="vertical"
+        android:padding="24dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text=" * * *"
-        android:textColor="#E6CC9C"
-        android:textSize="24sp" />
+        <ImageView
+            android:id="@+id/imageView"
+            android:layout_width="242dp"
+            android:layout_height="304dp"
+            app:srcCompat="@drawable/serving" />
 
         <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:fontFamily="@font/silkscreen_bold"
+            android:text=" * * *"
+            android:textColor="#E6CC9C"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:fontFamily="@font/silkscreen_bold"
+            android:gravity="center"
+            android:letterSpacing="0.08"
             android:text="RECIPE BOOK"
             android:textColor="#F4E8CD"
             android:textSize="34sp"
-            android:textStyle="bold"
-            android:fontFamily="serif"
-            android:gravity="center"
-            android:letterSpacing="0.08"
-            android:layout_marginTop="30dp"
-            android:id="@+id/title" />
+            android:textStyle="bold" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="24dp" />
 
         <Button
             android:id="@+id/playButton"
@@ -47,39 +59,43 @@
             android:layout_height="60dp"
             android:backgroundTint="#E8D3A5"
             android:elevation="4dp"
+            android:fontFamily="@font/silkscreen_bold"
             android:text="Start Cooking!"
             android:textColor="#354B38"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:iconPadding="36dp" />
 
         <TextView
+            android:id="@+id/waitingMsg"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:fontFamily="serif"
+            android:gravity="center"
             android:text="Open your phone to choose your recipe..."
             android:textColor="#F4E8CD"
-            android:fontFamily="serif"
             android:textSize="18sp"
-            android:gravity="center"
-            android:visibility="gone"
-            android:layout_marginTop="24dp"
-            android:id="@+id/waitingMsg"/>
+            android:visibility="gone" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:fontFamily="@font/silkscreen_bold"
             android:text="Open the book to start cooking!"
+            android:textAlignment="center"
             android:textColor="#F4E8CD"
-            android:textSize="13sp"
-            android:fontFamily="serif"
-            android:layout_marginTop="30dp" />
+            android:textSize="20sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:fontFamily="@font/silkscreen_bold"
             android:text="*"
             android:textColor="#E6CC9C"
-            android:textSize="24sp"
-            android:layout_marginTop="20dp" />
+            android:textSize="24sp" />
 
     </LinearLayout>
 
