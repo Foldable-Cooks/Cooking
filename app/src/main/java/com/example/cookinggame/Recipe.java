@@ -42,8 +42,17 @@ public class Recipe {
          */
         public final String splits;
 
+        public final int timerSeconds;
+
         public Step(Stage stage, Action action, Station station, String text, String... needs) {
-            this(stage, action, station, text, null, needs);
+            //this(stage, action, station, text, null, needs);
+            this.stage = stage;
+            this.action = action;
+            this.station = station;
+            this.text = text;
+            this.splits = null;
+            this.needs = needs;
+            this.timerSeconds = action == Action.TIMER ? 7 : 0;
         }
 
         private Step(Stage stage, Action action, Station station, String text,
@@ -54,6 +63,8 @@ public class Recipe {
             this.text = text;
             this.splits = splits;
             this.needs = needs;
+
+            this.timerSeconds = 0;
         }
 
         /** A FOLD step that breaks `item` (already on the station) in half. */

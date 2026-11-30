@@ -493,5 +493,5 @@ public abstract class KitchenStage extends GameStage {
 
         return false;
     }
-    //Progress bar
+
 }
