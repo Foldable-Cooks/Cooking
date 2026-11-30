@@ -29,6 +29,8 @@ public class Gameplay extends AppCompatActivity {
     private static final String KEY_START = "startTime";
     private static final String KEY_FINISH = "finishTime";
 
+    private static final String KEY_SCORE = "score";
+
     private Recipe recipe;
     private int stepIndex = 0;
     private long startTime;
@@ -49,9 +51,13 @@ public class Gameplay extends AppCompatActivity {
     private int requiredShakes = 15;
     private boolean shakeActive = false;
 
+    //Score
+    private int score = 100;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
 
         recipe = Recipes.byId(getIntent().getStringExtra(EXTRA_RECIPE_ID));
         if (recipe == null) {
@@ -70,6 +76,7 @@ public class Gameplay extends AppCompatActivity {
             stepIndex = savedInstanceState.getInt(KEY_STEP, 0);
             startTime = savedInstanceState.getLong(KEY_START);
             finishTime = savedInstanceState.getLong(KEY_FINISH);
+            score = savedInstanceState.getInt(KEY_SCORE, 100);
         } else {
             startTime = SystemClock.elapsedRealtime();
         }
@@ -129,6 +136,24 @@ public class Gameplay extends AppCompatActivity {
 
     /** Call when the player has finished the current step; moves to the next step or stage. */
     public void completeCurrentStep() {
+        if (stage instanceof CookingStage) {
+            Recipe.Step step = getCurrentStep();
+
+            if (step != null && step.action == Recipe.Action.TIMER) {
+                ((CookingStage) stage).finishCooking();
+                return;
+            }
+        }
+
+        goNextStep();
+    }
+
+    public void completeCookingTimerStep(int penalty) {
+        subtractScore(penalty);
+        goNextStep();
+    }
+
+    private void goNextStep() {
         if (stepIndex >= recipe.steps.length) return;
         stepIndex++;
         if (stepIndex == recipe.steps.length) {
@@ -142,6 +167,7 @@ public class Gameplay extends AppCompatActivity {
         stepIndex = 0;
         startTime = SystemClock.elapsedRealtime();
         finishTime = 0;
+        score = 100;
         showCurrentStep();
     }
 
@@ -199,7 +225,7 @@ public class Gameplay extends AppCompatActivity {
         setShown(root, R.id.stepCounter, !finished);
         setShown(root, R.id.stepAction, !finished);
         // Drag and fold-to-split steps work for real; everything else needs the temp button.
-        setShown(root, R.id.stepDoneButton, !finished && !step.hasMechanic());
+        setShown(root, R.id.stepDoneButton, !finished && (!step.hasMechanic() || step.action == Recipe.Action.TIMER));
 
         if (finished) {
             setText(root, R.id.stepInstruction, getString(R.string.results_made, recipe.name));
@@ -253,6 +279,15 @@ public class Gameplay extends AppCompatActivity {
         }
     }
 
+    //score
+    public int getScore() {
+        return score;
+    }
+
+    public void subtractScore(int amount) {
+        score = Math.max(0, score - amount);
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -281,6 +316,7 @@ public class Gameplay extends AppCompatActivity {
         outState.putInt(KEY_STEP, stepIndex);
         outState.putLong(KEY_START, startTime);
         outState.putLong(KEY_FINISH, finishTime);
+        outState.putInt(KEY_SCORE, score);
         super.onSaveInstanceState(outState);
     }
 }

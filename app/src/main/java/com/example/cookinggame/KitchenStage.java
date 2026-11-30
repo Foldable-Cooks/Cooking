@@ -149,6 +149,9 @@ public abstract class KitchenStage extends GameStage {
         }
 
         timerText.setVisibility(step.action == Recipe.Action.TIMER ? View.VISIBLE : View.GONE);
+        if (step.action == Recipe.Action.TIMER) {
+            stationMessage.setText("Press DONE once you hear the timer ding!");
+        }
         fillTray(step);
 
         awaitingSplit = step.splits != null;

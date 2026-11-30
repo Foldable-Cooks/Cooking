@@ -36,7 +36,17 @@ public class ResultsStage extends GameStage {
         ((TextView) leftPage.findViewById(R.id.resultDishName)).setText(recipe.name);
 
         // PLACEHOLDER score: always 3 stars until there is real scoring.
-        ((TextView) rightPage.findViewById(R.id.resultStars)).setText(R.string.results_stars_placeholder);
+        //((TextView) rightPage.findViewById(R.id.resultStars)).setText(R.string.results_stars_placeholder);
+
+        int score = game.getScore();
+
+        int stars = calculateStars(score);
+
+        TextView starsView = rightPage.findViewById(R.id.resultStars);
+        starsView.setText(getStarsText(stars));
+
+        TextView scoreView = rightPage.findViewById(R.id.resultScore);
+        scoreView.setText("Score: " + score + " / 100");
 
         int steps = recipe.steps.length;
         ((TextView) rightPage.findViewById(R.id.resultSteps)).setText(
@@ -48,5 +58,37 @@ public class ResultsStage extends GameStage {
 
         rightPage.findViewById(R.id.cookAgainButton).setOnClickListener(v -> game.cookAgain());
         rightPage.findViewById(R.id.backToRecipesButton).setOnClickListener(v -> game.returnToRecipeBook());
+    }
+
+    private int calculateStars(int score) {
+        if (score <= 20) {
+            return 1;
+        }
+        else if (score <= 40) {
+            return 2;
+        }
+        else if (score <= 60) {
+            return 3;
+        }
+        else if (score <= 85) {
+            return 4;
+        }
+        else {
+            return 5;
+        }
+    }
+
+    private String getStarsText(int stars) {
+        StringBuilder result = new StringBuilder();
+
+        for (int i=0; i < stars; i++) {
+            result.append("★");
+        }
+
+        for (int i = stars; i < 5; i++){
+            result.append("☆");
+        }
+
+        return result.toString();
     }
 }

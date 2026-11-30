@@ -64,5 +64,5 @@
         android:layout_height="40dp"
         android:layout_marginStart="12dp"
         android:textSize="12sp"
-        android:text="@string/step_done_placeholder" />
+        android:text="DONE" />
 </LinearLayout>
