@@ -9,6 +9,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import android.media.MediaPlayer;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.Lifecycle;
@@ -53,6 +54,9 @@ public class Gameplay extends AppCompatActivity {
 
     //Score
     private int score = 100;
+
+    //Music & Sound effects
+    private MediaPlayer backgroundMusic;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -105,6 +109,7 @@ public class Gameplay extends AppCompatActivity {
         });
 
         showCurrentStep();
+        startBackgroundMusic();
 
     }
 
@@ -288,6 +293,22 @@ public class Gameplay extends AppCompatActivity {
         score = Math.max(0, score - amount);
     }
 
+    //music
+    private void startBackgroundMusic() {
+        if (backgroundMusic == null) {
+            backgroundMusic = MediaPlayer.create(this, R.raw.background);
+
+            if (backgroundMusic != null) {
+                backgroundMusic.setLooping(true);
+                backgroundMusic.setVolume(0.25f, 0.25f);
+            }
+        }
+
+        if (backgroundMusic != null && !backgroundMusic.isPlaying()){
+            backgroundMusic.start();
+        }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -295,11 +316,21 @@ public class Gameplay extends AppCompatActivity {
         if (sensorManager != null && accelerometer != null && shakeDetector != null) {
             sensorManager.registerListener(shakeDetector, accelerometer, SensorManager.SENSOR_DELAY_GAME);
         }
+
+        if (backgroundMusic != null && !backgroundMusic.isPlaying()){
+            backgroundMusic.start();
+        }
     }
 
     @Override
     protected void onDestroy() {
         if (stage != null) stage.onExit();
+
+        if (backgroundMusic != null){
+            backgroundMusic.release();
+            backgroundMusic = null;
+        }
+
         super.onDestroy();
     }
 
@@ -309,6 +340,10 @@ public class Gameplay extends AppCompatActivity {
 
         if (sensorManager != null && shakeDetector != null){
             sensorManager.unregisterListener(shakeDetector);
+        }
+
+        if (backgroundMusic != null && backgroundMusic.isPlaying()){
+            backgroundMusic.pause();
         }
     }
     @Override

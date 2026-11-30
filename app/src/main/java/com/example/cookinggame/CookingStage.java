@@ -5,9 +5,7 @@ package com.example.cookinggame;
  * The timer text above the station is shown on TIMER steps.
  */
 
-import android.media.AudioManager;
-import android.media.ToneGenerator;
-import android.os.CountDownTimer;
+import android.media.MediaPlayer;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -16,13 +14,16 @@ import java.util.Locale;
 
 public class CookingStage extends KitchenStage {
 
-    private static final int TARGET_SECONDS = 7;
+    private static final int TARGET_SECONDS = 12;
     private static final long TICK_MS = 100;
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
     private long cookingStartTime;
     private boolean timerRunning = false;
     private boolean targetReached = false;
-    private ToneGenerator toneGenerator;
+
+    private MediaPlayer timer;
+    private boolean timerSoundStarted = false;
+
 
     private int lastPenaltySecond = TARGET_SECONDS;
 
@@ -38,8 +39,6 @@ public class CookingStage extends KitchenStage {
     @Override
     public void onEnter() {
         super.onEnter();
-
-        toneGenerator = new ToneGenerator(AudioManager.STREAM_NOTIFICATION, 100);
     }
 
     @Override
@@ -61,13 +60,27 @@ public class CookingStage extends KitchenStage {
     }
 
     private void startTimer() {
+        timerSoundStarted = false;
+        timer = MediaPlayer.create(game, R.raw.timer);
+
+        if (timer != null) {
+            timer.setOnCompletionListener(mp -> {
+                timerSoundStarted = false;
+            });
+
+            timer.start();
+            timerSoundStarted = true;
+        }
+
         cookingStartTime = SystemClock.elapsedRealtime();
         timerRunning = true;
         targetReached = false;
+        lastPenaltySecond = TARGET_SECONDS;
 
         timerText.setText(formatTime(0));
 
         timerHandler.post(timerRunnable);
+
     }
 
     private final Runnable timerRunnable = new Runnable() {
@@ -83,10 +96,6 @@ public class CookingStage extends KitchenStage {
 
             if (seconds >= TARGET_SECONDS && !targetReached) {
                 targetReached = true;
-
-                if (toneGenerator != null) {
-                    toneGenerator.startTone(ToneGenerator.TONE_PROP_BEEP, 300);
-                }
             }
 
             if (seconds > TARGET_SECONDS && targetReached && seconds > lastPenaltySecond) {
@@ -125,16 +134,22 @@ public class CookingStage extends KitchenStage {
         timerRunning = false;
         lastPenaltySecond = TARGET_SECONDS;
         timerHandler.removeCallbacks(timerRunnable);
+
+        if (timer != null) {
+            if (timer.isPlaying()){
+                timer.stop();
+            }
+
+            timer.release();
+            timer = null;
+        }
+
+        timerSoundStarted = false;
     }
 
     @Override
     public void onExit() {
         stopTimer();
-
-        if (toneGenerator != null) {
-            toneGenerator.release();
-            toneGenerator = null;
-        }
 
         super.onExit();
     }
