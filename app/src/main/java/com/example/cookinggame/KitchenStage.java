@@ -113,7 +113,17 @@ public abstract class KitchenStage extends GameStage {
         hinge = new HingeWatcher(game, new HingeWatcher.Listener() {
             @Override
             public void onFolded() {
-                if (awaitingSplit) foldedForSplit = true;
+                if (awaitingSplit) {
+                    foldedForSplit = true;
+                    return;
+                }
+
+                Recipe.Step step = game.getCurrentStep();
+
+                if (step != null && step.action == Recipe.Action.FOLD) {
+                    hinge.stop();
+                    game.completeCurrentStep();
+                }
             }
 
             @Override
@@ -145,6 +155,13 @@ public abstract class KitchenStage extends GameStage {
         foldedForSplit = false;
         splitWhenVisible = false;
         hinge.stop();
+
+        boolean isFoldStep = step.action == Recipe.Action.FOLD;
+
+        if (isFoldStep) {
+            hinge.start();
+        }
+
         if (awaitingSplit) {
             hinge.start();
             // Make sure the fruit is on the station (e.g. after the app was restarted).

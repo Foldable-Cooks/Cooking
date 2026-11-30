@@ -70,7 +70,7 @@ public class Recipe {
 
         /** True if gameplay can finish this step by itself (drag or fold-to-split). */
         public boolean hasMechanic() {
-            return needs.length > 0 || splits != null;
+            return needs.length > 0 || splits != null || action == Action.FOLD || action == Action.SHAKE;
         }
     }
 
