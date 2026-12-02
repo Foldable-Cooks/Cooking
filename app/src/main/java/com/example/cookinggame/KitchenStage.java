@@ -48,7 +48,9 @@ public abstract class KitchenStage extends GameStage {
 
     protected BlenderView blenderImage;
     protected BowlView bowlTopView;
-    /** Overlay on top of the bowl for the egg cracking animation. */
+    /**
+     * Overlay on top of the bowl for the egg cracking animation.
+     */
     protected FrameLayout crackLayer;
     protected ImageView targetShakeImage;
     protected ProgressBar shakeProgressBar;
@@ -59,7 +61,9 @@ public abstract class KitchenStage extends GameStage {
 
     private Station currentStation;
     private final List<TileView> tiles = new ArrayList<>();
-    /** How many of each item have been dropped on the station during the current step. */
+    /**
+     * How many of each item have been dropped on the station during the current step.
+     */
     private final Map<String, Integer> dropped = new HashMap<>();
     private int droppedTotal = 0;
 
@@ -67,12 +71,19 @@ public abstract class KitchenStage extends GameStage {
         Integer count = dropped.get(item);
         return count == null ? 0 : count;
     }
-    /** Everything currently sitting on the station, by item name. */
+
+    /**
+     * Everything currently sitting on the station, by item name.
+     */
     private final Map<String, ImageView> stationSprites = new HashMap<>();
-    /** Fold-to-split step in progress: waiting for the phone to fold, then reopen. */
+    /**
+     * Fold-to-split step in progress: waiting for the phone to fold, then reopen.
+     */
     private boolean awaitingSplit = false;
     private boolean foldedForSplit = false;
-    /** Reopened while the game was hidden: play the split once it's visible. */
+    /**
+     * Reopened while the game was hidden: play the split once it's visible.
+     */
     private boolean splitWhenVisible = false;
     private HingeWatcher hinge;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -224,17 +235,14 @@ public abstract class KitchenStage extends GameStage {
         if (isShake) {
             if (isBlenderShake) {
                 stationMessage.setText("Blending...");
-            }
-            else if (isLettuceShake(step)) {
+            } else if (isLettuceShake(step)) {
                 stationMessage.setText("Shake the lettuce!");
-            }
-            else {
+            } else {
                 stationMessage.setText("Shake the bowl!");
             }
 
             game.startShakeStep(15);
-        }
-        else if (isBlender){
+        } else if (isBlender) {
             blenderImage.setVisibility(View.VISIBLE);
         }
 
@@ -306,14 +314,11 @@ public abstract class KitchenStage extends GameStage {
         if (step.station == Station.BOWL) {
             // Bowls are seen from above, so what's put in them shows inside.
             bowlTopView.setVisibility(View.VISIBLE);
-        }
-        else if (background == R.drawable.station_blender) {
+        } else if (background == R.drawable.station_blender) {
             blenderImage.setVisibility(View.VISIBLE);
-        }
-        else if (background == R.drawable.station_pan) {
+        } else if (background == R.drawable.station_pan) {
             panImage.setVisibility(View.VISIBLE);
-        }
-        else if (background == R.drawable.station_cup) {
+        } else if (background == R.drawable.station_cup) {
             cupImage.setVisibility(View.VISIBLE);
         }
     }
@@ -338,7 +343,9 @@ public abstract class KitchenStage extends GameStage {
 
     // ---- Fold to split ----
 
-    /** Splits now if the game is on screen, otherwise as soon as it comes back. */
+    /**
+     * Splits now if the game is on screen, otherwise as soon as it comes back.
+     */
     private void requestSplit() {
         if (!awaitingSplit) return;
         awaitingSplit = false;
@@ -451,7 +458,9 @@ public abstract class KitchenStage extends GameStage {
         return FoodArt.ingredient(tray.getContext(), name);
     }
 
-    /** Recipe ingredients, plus any in-between food this step needs (e.g. "Batter"). */
+    /**
+     * Recipe ingredients, plus any in-between food this step needs (e.g. "Batter").
+     */
     private void fillTray(Recipe.Step step) {
         List<String> items = new ArrayList<>();
         for (String ingredient : game.getRecipe().ingredients) items.add(ingredient);
@@ -476,7 +485,9 @@ public abstract class KitchenStage extends GameStage {
         updateTileHighlights();
     }
 
-    /** Gold border on items still needed for this step. */
+    /**
+     * Gold border on items still needed for this step.
+     */
     private void updateTileHighlights() {
         Recipe.Step step = game.getCurrentStep();
         for (TileView tile : tiles) {
@@ -518,7 +529,9 @@ public abstract class KitchenStage extends GameStage {
         }
     }
 
-    /** Returns false to reject the drop (the item flies back to the tray). */
+    /**
+     * Returns false to reject the drop (the item flies back to the tray).
+     */
     private boolean onDrop(String item, View target, float x, float y) {
         Recipe.Step step = game.getCurrentStep();
         if (step == null) return false;
@@ -584,7 +597,8 @@ public abstract class KitchenStage extends GameStage {
         updateTileHighlights();
 
         if (droppedTotal == step.needs.length) {
-            if (!missed) showMessage(R.string.kitchen_nice); // keep "Missed!" showing if the last one missed
+            if (!missed)
+                showMessage(R.string.kitchen_nice); // keep "Missed!" showing if the last one missed
             // Let the cup finish filling before moving on.
             long fillLeft = Math.max(0, fillEndsAt - System.currentTimeMillis());
             handler.postDelayed(game::completeCurrentStep, Math.max(NEXT_STEP_DELAY_MS, fillLeft + 300));
@@ -592,10 +606,14 @@ public abstract class KitchenStage extends GameStage {
         return true;
     }
 
-    /** When the cup filling animation ends (ms clock), or 0. */
+    /**
+     * When the cup filling animation ends (ms clock), or 0.
+     */
     private long fillEndsAt = 0;
 
-    /** True for a cup drink's smoothie or juice being poured into the cup. */
+    /**
+     * True for a cup drink's smoothie or juice being poured into the cup.
+     */
     private boolean isPouredIntoCup(Recipe.Step step, String item) {
         return isCupDrinkStep(step) && (item.equals("Smoothie") || item.equals("Juice"));
     }
@@ -612,21 +630,28 @@ public abstract class KitchenStage extends GameStage {
                 || (step.station == Station.BOWL && BowlContents.isPoured(item))
                 || (step.station == Station.PAN && MixArt.isMix(item))
                 || (step.station == Station.BLENDER && (item.equals("Milk") || item.equals("Yogurt")));
-        if (poured) SoundEffects.pour(step.station == Station.PAN ? 900 : 1400); // about as long as each pour animation
+        if (poured)
+            SoundEffects.pour(step.station == Station.PAN ? 900 : 1400); // about as long as each pour animation
         else SoundEffects.place();
     }
 
-    /** A step at the cup for a drink recipe: things dropped here go into the cup. */
+    /**
+     * A step at the cup for a drink recipe: things dropped here go into the cup.
+     */
     private boolean isCupDrinkStep(Recipe.Step step) {
         return step.station == Station.CUP && game.getRecipe().isCupDrink();
     }
 
-    /** A step at the bowl for a smoothie bowl: the bowl is shown from above. */
+    /**
+     * A step at the bowl for a smoothie bowl: the bowl is shown from above.
+     */
     private boolean isSmoothieBowlStep(Recipe.Step step) {
         return step.station == Station.BOWL && game.getRecipe().isSmoothieBowl();
     }
 
-    /** The phone moved (screen directions): things in the blender or bowl slosh along with it. */
+    /**
+     * The phone moved (screen directions): things in the blender or bowl slosh along with it.
+     */
     public void onPhoneMoved(float x, float y) {
         if (blenderImage != null) blenderImage.onPhoneMoved(x, y);
         if (bowlTopView != null) bowlTopView.slosh(x, y);
@@ -657,7 +682,9 @@ public abstract class KitchenStage extends GameStage {
                 });
     }
 
-    /** While the timer runs, raw meat in the pan slowly turns from pink to cooked. */
+    /**
+     * While the timer runs, raw meat in the pan slowly turns from pink to cooked.
+     */
     private void cookMeat(int ms) {
         ImageView meat = stationSprites.get(FoodArt.RAW_BEEF);
         if (meat == null) return;
@@ -765,14 +792,22 @@ public abstract class KitchenStage extends GameStage {
         if (old != null) stationItems.removeView(old);
     }
 
-    /** How big a base (tortilla) is, as a share of the station's width. */
+    /**
+     * How big a base (tortilla) is, as a share of the station's width.
+     */
     private static final float BASE_SIZE = 0.385f; // 30% smaller than 0.55
-    /** The biggest a topping on the base can be (its longer side), as a share of the base's width. */
+    /**
+     * The biggest a topping on the base can be (its longer side), as a share of the base's width.
+     */
     private static final float TOPPING_MAX = 0.64f; // toppings stay the same size on screen as before
-    /** How much of the base's edge is kept clear of toppings, as a share of its radius. */
+    /**
+     * How much of the base's edge is kept clear of toppings, as a share of its radius.
+     */
     private static final float BASE_EDGE = 0.15f;
 
-    /** Things that other ingredients are built on top of. */
+    /**
+     * Things that other ingredients are built on top of.
+     */
     private static boolean isBase(String item) {
         return item.equals("Tortilla");
     }
@@ -795,7 +830,9 @@ public abstract class KitchenStage extends GameStage {
 
     // ---- Missing the target ----
 
-    /** Points lost for dropping something completely off target. */
+    /**
+     * Points lost for dropping something completely off target.
+     */
     private static final int MISS_PENALTY = 3;
     /**
      * How far outside the target a drop can land and still count, in dp: about half an
@@ -837,7 +874,9 @@ public abstract class KitchenStage extends GameStage {
         }
     }
 
-    /** A screen point in a view's own coordinates. */
+    /**
+     * A screen point in a view's own coordinates.
+     */
     private float[] local(View view, float screenX, float screenY) {
         int[] at = new int[2];
         view.getLocationOnScreen(at);
@@ -887,7 +926,7 @@ public abstract class KitchenStage extends GameStage {
     }
 
     //blender animation
-    private void animateShaking(){
+    private void animateShaking() {
         View target = blenderShakeActive ? blenderImage : targetShakeImage;
 
         if (target == null || target.getVisibility() != View.VISIBLE) return;
@@ -917,11 +956,10 @@ public abstract class KitchenStage extends GameStage {
 
         stationItems.setVisibility(isShake ? View.GONE : View.VISIBLE);
 
-        if (useShakeImage){
+        if (useShakeImage) {
             if (isLettuceShake(step)) {
                 targetShakeImage.setImageDrawable(FoodArt.ingredient(targetShakeImage.getContext(), "Lettuce"));
-            }
-            else {
+            } else {
                 targetShakeImage.setImageResource(R.drawable.bowl);
             }
         }
@@ -931,8 +969,7 @@ public abstract class KitchenStage extends GameStage {
         if (isShake) {
             shakeProgressBar.setMax(15);
             shakeProgressBar.setProgress(0);
-        }
-        else {
+        } else {
             blenderImage.animate().cancel();
             stationImage.animate().cancel();
 
@@ -943,7 +980,7 @@ public abstract class KitchenStage extends GameStage {
         }
     }
 
-    private boolean isLettuceShake(Recipe.Step step){
+    private boolean isLettuceShake(Recipe.Step step) {
         if (step.text != null && step.text.toLowerCase().contains("lettuce")) {
             return true;
         }

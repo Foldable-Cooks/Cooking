@@ -18,6 +18,9 @@ import androidx.window.layout.FoldingFeature;
 import java.util.concurrent.Executor;
 import androidx.core.util.Consumer;
 
+//Music
+import android.media.MediaPlayer;
+
 public class MainActivity extends AppCompatActivity {
 
     Button playButton;
@@ -35,11 +38,21 @@ public class MainActivity extends AppCompatActivity {
 
     private final Consumer<WindowLayoutInfo> layoutListener = this::checkFoldState;
 
+    //music
+    private MediaPlayer homeMusic;
+
     @Override
     protected void onCreate(Bundle savedInstanceState){
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         FullScreen.apply(this);
+
+        //Music Loop
+        homeMusic = MediaPlayer.create(this, R.raw.homescreen);
+        if (homeMusic != null) {
+            homeMusic.setLooping(true);
+            homeMusic.start();
+        }
 
         playButton = findViewById(R.id.playButton);
         waitingMsg = findViewById(R.id.waitingMsg);
@@ -98,6 +111,16 @@ public class MainActivity extends AppCompatActivity {
                 mainExecutor,
                 layoutListener
         );
+
+        if (homeMusic == null) {
+
+            homeMusic = MediaPlayer.create(this, R.raw.homescreen);
+
+            if (homeMusic != null){
+                homeMusic.setLooping(true);
+                homeMusic.start();
+            }
+        }
     }
 
     @Override
@@ -105,6 +128,15 @@ public class MainActivity extends AppCompatActivity {
         windowTracker.removeWindowLayoutInfoListener(
                 layoutListener
         );
+
+        if (homeMusic != null) {
+            if (homeMusic.isPlaying()) {
+                homeMusic.stop();
+            }
+
+            homeMusic.release();
+            homeMusic = null;
+        }
 
         super.onStop();
     }

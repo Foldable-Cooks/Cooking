@@ -66,6 +66,9 @@ public class CookingStage extends KitchenStage {
         dinged = false;
 
         timerText.setText(formatTime(0));
+
+        playDing();
+
         timerHandler.post(timerRunnable);
     }
 
@@ -79,10 +82,12 @@ public class CookingStage extends KitchenStage {
             timerText.setText(formatTime(seconds));
 
             // Ding when it's cooked: that's the player's cue to press DONE.
+
             if (!dinged && elapsedMillis >= targetSeconds * 1000L) {
                 dinged = true;
-                playDing();
+                //playDing();
             }
+
 
             timerHandler.postDelayed(this, TICK_MS);
         }

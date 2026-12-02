@@ -14,6 +14,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
 import java.util.List;
 
+//sound effect
+import android.media.MediaPlayer;
+
 /**
  * The recipe book. Folded it shows the cover; open, the left page lists every
  * recipe and the right page shows the selected recipe's picture, ingredients and
@@ -94,6 +97,12 @@ public class RecipeBook extends AppCompatActivity {
 
     /** Turns the right page to the recipe at the given index. */
     private void showRecipe(int index) {
+
+        //once page turns, play sound
+        if (selected != index) {
+            playPageTurn();
+        }
+
         selected = index;
         Recipe recipe = Recipes.ALL.get(index);
 
@@ -126,6 +135,16 @@ public class RecipeBook extends AppCompatActivity {
         }
 
         recipeScroll.scrollTo(0, 0);
+    }
+
+    //turn page sound
+    private void playPageTurn() {
+        MediaPlayer pageSound = MediaPlayer.create(this, R.raw.turn_page);
+
+        if (pageSound != null) {
+            pageSound.setOnCompletionListener(MediaPlayer::release);
+            pageSound.start();
+        }
     }
 
     @Override
