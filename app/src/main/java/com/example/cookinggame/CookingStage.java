@@ -21,7 +21,7 @@ public class CookingStage extends KitchenStage {
     /** Points lost per second for taking the food off before the ding (undercooked). */
     private static final float EARLY_PENALTY = 4f;
     /** Points lost per second for leaving it on after the grace time (overcooked). */
-    private static final float LATE_PENALTY = 2f;
+    private static final float LATE_PENALTY = 10f;
     /** Seconds after the ding that still count as right on time. */
     private static final int GRACE_SECONDS = 3;
 
