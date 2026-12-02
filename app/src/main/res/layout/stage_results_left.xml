@@ -8,15 +8,42 @@
 
     <com.example.cookinggame.SquareFrameLayout
         android:layout_width="240dp"
-        android:layout_height="240dp"
-        android:background="@drawable/station_plate"
-        android:padding="40dp">
+        android:layout_height="240dp">
+
+        <!-- The plate keeps its own shape (set in code so the pixel art stays sharp). -->
+        <ImageView
+            android:id="@+id/resultPlate"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
+            android:layout_marginTop="60dp"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no" />
 
         <ImageView
             android:id="@+id/resultDishImage"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:padding="40dp"
             android:scaleType="fitCenter"
+            android:contentDescription="@string/recipe_picture" />
+
+        <!-- Smoothie bowls: the actual bowl from the kitchen, seen from above. -->
+        <com.example.cookinggame.BowlView
+            android:id="@+id/resultBowl"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="8dp"
+            android:visibility="gone"
+            android:contentDescription="@string/recipe_picture" />
+
+        <!-- Drinks: the actual cup from the kitchen, with anything still floating in it. -->
+        <com.example.cookinggame.CupView
+            android:id="@+id/resultCup"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="20dp"
+            android:visibility="gone"
             android:contentDescription="@string/recipe_picture" />
     </com.example.cookinggame.SquareFrameLayout>
 

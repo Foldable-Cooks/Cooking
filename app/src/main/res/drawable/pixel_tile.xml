@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Square ingredient tile. "selected" = needed for the current step (gold border). -->
+<!--
+    Square ingredient tile. "selected" = needed for the current step: a gold tile with an
+    outline lighter than its fill.
+-->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_selected="true">
         <shape android:shape="rectangle">
             <solid android:color="@color/book_highlight" />
-            <stroke android:width="5dp" android:color="@color/book_gold" />
+            <stroke android:width="5dp" android:color="@color/tile_needed_outline" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/book_paper" />
-            <stroke android:width="3dp" android:color="@color/book_ink" />
         </shape>
     </item>
 </selector>

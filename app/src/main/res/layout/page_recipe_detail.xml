@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@drawable/pixel_page"
+    android:background="@drawable/pixel_book_page"
     android:padding="16dp">
 
     <LinearLayout
@@ -16,6 +16,8 @@
         <TextView
             android:id="@+id/prevPageButton"
             style="@style/PixelButton"
+            android:background="@drawable/pixel_book_arrow"
+            android:textSize="26sp"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:contentDescription="@string/previous_recipe"
@@ -32,6 +34,8 @@
         <TextView
             android:id="@+id/nextPageButton"
             style="@style/PixelButton"
+            android:background="@drawable/pixel_book_arrow"
+            android:textSize="26sp"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:contentDescription="@string/next_recipe"
@@ -97,6 +101,7 @@
     <TextView
         android:id="@+id/startCookingButton"
         style="@style/PixelButton"
+        android:background="@drawable/pixel_book_button"
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:layout_marginTop="8dp"

@@ -39,6 +39,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState){
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        FullScreen.apply(this);
 
         playButton = findViewById(R.id.playButton);
         waitingMsg = findViewById(R.id.waitingMsg);
@@ -170,5 +171,12 @@ public class MainActivity extends AppCompatActivity {
         outState.putBoolean("playPressed", playPressed);
         outState.putBoolean("recipeOpened", recipeOpened);
         super.onSaveInstanceState(outState);
+    }
+
+    // Hide the status and navigation bars again after a pop-up or coming back to the app.
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) FullScreen.apply(this);
     }
 }

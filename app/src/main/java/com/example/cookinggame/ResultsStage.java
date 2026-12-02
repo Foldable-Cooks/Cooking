@@ -1,5 +1,6 @@
 package com.example.cookinggame;
 
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -32,7 +33,25 @@ public class ResultsStage extends GameStage {
     public void onEnter() {
         Recipe recipe = game.getRecipe();
 
-        PixelArt.setImage(leftPage.findViewById(R.id.resultDishImage), recipe.imageRes);
+        PixelArt.setImage(leftPage.findViewById(R.id.resultPlate), R.drawable.station_plate);
+        ImageView dishImage = leftPage.findViewById(R.id.resultDishImage);
+        if (recipe.isCupDrink()) {
+            // The real cup from the kitchen: ice and mix-ins still bob until they settle.
+            dishImage.setVisibility(View.GONE);
+            CupView cup = leftPage.findViewById(R.id.resultCup);
+            cup.setVisibility(View.VISIBLE);
+            cup.setContents(game.getCupContents());
+            cup.setFruit(recipe.mainFruit, recipe.mainFruitCm, recipe.mainFruitShiftPx);
+        } else if (recipe.isSmoothieBowl()) {
+            // The real bowl from the kitchen, from above, with the toppings where they were put.
+            dishImage.setVisibility(View.GONE);
+            leftPage.findViewById(R.id.resultPlate).setVisibility(View.GONE);
+            BowlView bowl = leftPage.findViewById(R.id.resultBowl);
+            bowl.setVisibility(View.VISIBLE);
+            bowl.setContents(game.getBowlContents());
+        } else {
+            dishImage.setImageDrawable(FoodArt.dish(leftPage.getContext(), recipe));
+        }
         ((TextView) leftPage.findViewById(R.id.resultDishName)).setText(recipe.name);
 
         // PLACEHOLDER score: always 3 stars until there is real scoring.

@@ -58,6 +58,7 @@
     <TextView
         android:id="@+id/cookAgainButton"
         style="@style/PixelButton"
+        android:background="@drawable/pixel_underlined"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:text="@string/cook_again" />
@@ -65,6 +66,7 @@
     <TextView
         android:id="@+id/backToRecipesButton"
         style="@style/PixelButton"
+        android:background="@drawable/pixel_underlined"
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:layout_marginTop="12dp"

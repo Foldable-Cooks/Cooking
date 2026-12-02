@@ -38,12 +38,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:background="@drawable/pixel_tag_cover"
-        android:paddingLeft="12dp"
-        android:paddingRight="12dp"
         android:paddingTop="2dp"
         android:paddingBottom="2dp"
-        android:textColor="@color/book_cover_dark"
+        android:textColor="@color/book_gold"
         android:textStyle="bold" />
 
     <TextView

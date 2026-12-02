@@ -11,6 +11,18 @@
     <color name="book_cover_dark">#263F32</color>
     <color name="book_gold">#D9BD83</color>
     <color name="book_highlight">#E8D3A5</color>
+    <!-- Recipe cards in the book's list: a touch darker than the page; outlines lighter than the fill -->
+    <color name="recipe_card">#EDE2C6</color>
+    <color name="recipe_card_outline">#FAF5EA</color>
+    <color name="recipe_card_selected_outline">#F5EAD0</color>
+    <color name="recipe_card_pressed_outline">#EEDDB8</color>
+    <!-- Step actions (DRAG, FOLD, SHAKE...): bold text in a darker gold, no box -->
+    <color name="action_gold">#9C7429</color>
+    <!-- Recipe book buttons (page arrows, Start Cooking): a darker cream -->
+    <color name="book_button">#E2D2AC</color>
+    <color name="book_button_outline">#F3EAD5</color>
+    <!-- Outline of an ingredient tile that's needed for this step (lighter than its gold fill) -->
+    <color name="tile_needed_outline">#FBF3DF</color>
 
     <!-- Kitchen table (gameplay background) -->
     <color name="kitchen_table">#A0703F</color>

@@ -70,6 +70,7 @@ public class Gameplay extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_gameplay);
+        FullScreen.apply(this);
         book = findViewById(R.id.book);
         leftPage = findViewById(R.id.bookLeftPage);
         rightPage = findViewById(R.id.bookRightPage);
@@ -103,11 +104,19 @@ public class Gameplay extends AppCompatActivity {
 
                 if (count >= requiredShakes) {
                     shakeActive = false;
-                    completeCurrentStep();
+                    // A short pause so the finished mix/smoothie can be seen before moving on.
+                    getWindow().getDecorView().postDelayed(this::completeCurrentStep, 800);
                 }
             });
         });
+        // Things in the blender slosh the way the phone is shaken.
+        shakeDetector.setMotionListener((x, y) -> {
+            if (!(stage instanceof KitchenStage)) return;
+            float[] screen = toScreen(x, y);
+            ((KitchenStage) stage).onPhoneMoved(screen[0], screen[1]);
+        });
 
+        SoundEffects.load(this);
         showCurrentStep();
         startBackgroundMusic();
 
@@ -117,6 +126,54 @@ public class Gameplay extends AppCompatActivity {
 
     public Recipe getRecipe() {
         return recipe;
+    }
+
+    /**
+     * Test controls: one shake, as if the phone was shaken. Things in the blender or
+     * bowl get a jolt in a random direction too.
+     */
+    public void simulateShake() {
+        if (!shakeActive || shakeDetector == null) return;
+        if (stage instanceof KitchenStage) {
+            double angle = Math.random() * Math.PI * 2;
+            ((KitchenStage) stage).onPhoneMoved((float) Math.cos(angle) * 8f, (float) Math.sin(angle) * 8f);
+        }
+        shakeDetector.simulateShake();
+    }
+
+    /**
+     * Turns a movement measured along the phone's own edges (x right, y toward the top)
+     * into screen directions (x right, y down), whichever way the screen is turned.
+     */
+    private float[] toScreen(float x, float y) {
+        int rotation = getDisplay() != null ? getDisplay().getRotation() : android.view.Surface.ROTATION_0;
+        switch (rotation) {
+            case android.view.Surface.ROTATION_90:  return new float[]{y, x};
+            case android.view.Surface.ROTATION_180: return new float[]{-x, y};
+            case android.view.Surface.ROTATION_270: return new float[]{-y, -x};
+            default:                                return new float[]{x, -y};
+        }
+    }
+
+    /** What's in the blender. Kept here so it carries over from Assembly to Cooking. */
+    private final BlenderView.Contents blenderContents = new BlenderView.Contents();
+
+    public BlenderView.Contents getBlenderContents() {
+        return blenderContents;
+    }
+
+    /** The smoothie bowl. Kept here so the results page shows the same bowl. */
+    private final BowlContents bowlContents = new BowlContents();
+
+    public BowlContents getBowlContents() {
+        return bowlContents;
+    }
+
+    /** What's in the cup. Kept here so the results page shows the same cup, still moving. */
+    private final CupContents cupContents = new CupContents();
+
+    public CupContents getCupContents() {
+        return cupContents;
     }
 
     /** The step being played, or null once the recipe is finished (Results). */
@@ -330,6 +387,7 @@ public class Gameplay extends AppCompatActivity {
             backgroundMusic.release();
             backgroundMusic = null;
         }
+        SoundEffects.release();
 
         super.onDestroy();
     }
@@ -337,6 +395,7 @@ public class Gameplay extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        SoundEffects.stopLoop(); // don't keep sizzling / blending while the game is hidden
 
         if (sensorManager != null && shakeDetector != null){
             sensorManager.unregisterListener(shakeDetector);
@@ -353,5 +412,12 @@ public class Gameplay extends AppCompatActivity {
         outState.putLong(KEY_FINISH, finishTime);
         outState.putInt(KEY_SCORE, score);
         super.onSaveInstanceState(outState);
+    }
+
+    // Hide the status and navigation bars again after a pop-up or coming back to the app.
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) FullScreen.apply(this);
     }
 }

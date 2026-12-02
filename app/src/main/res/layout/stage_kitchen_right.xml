@@ -35,14 +35,8 @@
                 android:id="@+id/stationImage"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:scaleType="fitXY"
+                android:scaleType="fitCenter"
                 android:contentDescription="@string/station_picture" />
-
-            <!-- Dropped ingredients are added here -->
-            <FrameLayout
-                android:id="@+id/stationItems"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
 
             <!-- Bowl -->
             <ImageView
@@ -55,22 +49,37 @@
                 android:visibility="gone"
                 android:contentDescription="Bowl" />
 
+            <!-- Smoothie bowl, seen from above (Dragon Fruit Bowl) -->
+            <com.example.cookinggame.BowlView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:id="@+id/bowlTopView"
+                android:layout_margin="24dp"
+                android:visibility="gone"
+                android:contentDescription="Smoothie bowl" />
+
+            <!-- Egg cracking into the bowl: drawn on top of the bowl so it isn't hidden behind it -->
+            <FrameLayout
+                android:id="@+id/crackLayer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipChildren="false" />
+
             <!-- Cup -->
-            <ImageView
+            <com.example.cookinggame.CupView
                 android:layout_width="150dp"
                 android:layout_height="180dp"
                 android:id="@+id/cupImage"
                 android:layout_gravity="center"
-                android:src="@drawable/cup"
-                android:scaleType="fitCenter"
                 android:visibility="gone"
                 android:contentDescription="Cup" />
 
-            <!-- Pan -->
+            <!-- Pan: big, filling the station (seen from above, handle at the top) -->
             <ImageView
-                android:layout_width="200dp"
-                android:layout_height="180dp"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:id="@+id/panImage"
+                android:layout_marginBottom="36dp"
                 android:layout_gravity="center"
                 android:src="@drawable/pan"
                 android:scaleType="fitCenter"
@@ -87,16 +96,21 @@
                 android:visibility="gone"
                 android:contentDescription="Food being shaken" />
 
-            <!-- Blender appears only during blender shake step -->
-            <ImageView
-                android:layout_width="180dp"
-                android:layout_height="220dp"
+            <!-- Blender: big, with what's been put in it showing through the glass -->
+            <com.example.cookinggame.BlenderView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:id="@+id/blenderImage"
-                android:layout_gravity="center"
-                android:src="@drawable/blender"
-                android:scaleType="fitCenter"
+                android:layout_marginTop="28dp"
+                android:layout_marginBottom="64dp"
                 android:visibility="gone"
                 android:contentDescription="Blender" />
+
+            <!-- Dropped ingredients are added here, on top of the pan/plate so they show -->
+            <FrameLayout
+                android:id="@+id/stationItems"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
 
             <!-- Shake progress -->
             <ProgressBar
@@ -125,14 +139,25 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|center_horizontal"
                 android:layout_marginBottom="12dp"
-                android:background="@drawable/pixel_tag"
-                android:paddingLeft="8dp"
-                android:paddingRight="8dp"
                 android:paddingTop="2dp"
                 android:paddingBottom="2dp"
                 android:textColor="@color/book_paper"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:shadowColor="@color/kitchen_table_seam"
+                android:shadowDx="0"
+                android:shadowDy="2"
+                android:shadowRadius="3" />
         </com.example.cookinggame.SquareFrameLayout>
+
+        <!-- Test controls (turned on in the recipe book's secret settings): cut / fold / shake for you -->
+        <TextView
+            android:id="@+id/testButton"
+            style="@style/PixelButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:minWidth="72dp"
+            android:visibility="gone" />
     </FrameLayout>
 
     <!-- Short feedback, e.g. "Not needed for this step!" -->

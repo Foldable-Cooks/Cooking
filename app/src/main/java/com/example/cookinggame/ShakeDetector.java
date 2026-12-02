@@ -10,7 +10,21 @@ public class ShakeDetector implements SensorEventListener {
         void onShake(int shakeCount);
     }
 
+    /** Told how the phone is moving across its screen (gravity removed), every reading. */
+    public interface MotionListener {
+        /** x: toward the phone's right edge, y: toward its top edge, in m/s². */
+        void onMotion(float x, float y);
+    }
+
     private final ShakeListener listener;
+    private MotionListener motionListener;
+    /** Slowly-updated average of the readings: that's gravity. What's left is the shaking. */
+    private float gravityX, gravityY;
+    private boolean gravityKnown = false;
+
+    public void setMotionListener(MotionListener motionListener) {
+        this.motionListener = motionListener;
+    }
 
     private float lastX, lastY, lastZ;
     private boolean firstReading = true;
@@ -38,6 +52,17 @@ public class ShakeDetector implements SensorEventListener {
         float x = sensorEvent.values[0];
         float y = sensorEvent.values[1];
         float z = sensorEvent.values[2];
+
+        if (motionListener != null) {
+            if (!gravityKnown) {
+                gravityX = x;
+                gravityY = y;
+                gravityKnown = true;
+            }
+            gravityX = 0.85f * gravityX + 0.15f * x;
+            gravityY = 0.85f * gravityY + 0.15f * y;
+            motionListener.onMotion(x - gravityX, y - gravityY);
+        }
 
         if (firstReading) {
             lastX = x;
@@ -68,6 +93,13 @@ public class ShakeDetector implements SensorEventListener {
 
             listener.onShake(shakeCount);
         }
+    }
+
+    /** Counts one shake as if the phone had been shaken (for the test controls). */
+    public void simulateShake() {
+        shakeCount++;
+        lastShakeTime = System.currentTimeMillis();
+        listener.onShake(shakeCount);
     }
 
     public void reset() {

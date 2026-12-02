@@ -38,6 +38,7 @@ public class RecipeBook extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState){
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_recipebook);
+        FullScreen.apply(this);
 
         recipeTitle = findViewById(R.id.recipeTitle);
         recipeIngredients = findViewById(R.id.recipeIngredients);
@@ -46,6 +47,11 @@ public class RecipeBook extends AppCompatActivity {
         recipeSteps = findViewById(R.id.recipeSteps);
         recipeScroll = findViewById(R.id.recipeScroll);
         coverBookmark = findViewById(R.id.coverBookmark);
+
+        // Secret settings gear in the top left of the recipe list.
+        ImageView settingsButton = findViewById(R.id.settingsButton);
+        settingsButton.setImageDrawable(PixelArt.crisp(Settings.gearIcon()));
+        settingsButton.setOnClickListener(v -> Settings.show(this));
 
         // Folding/unfolding recreates the activity, so remember the open page.
         if (savedInstanceState != null) {
@@ -93,7 +99,7 @@ public class RecipeBook extends AppCompatActivity {
 
         recipeTitle.setText(recipe.name);
         coverBookmark.setText(getString(R.string.cover_bookmark, recipe.name));
-        PixelArt.setImage(recipeImage, recipe.imageRes);
+        recipeImage.setImageDrawable(FoodArt.dish(this, recipe));
 
         StringBuilder ingredients = new StringBuilder();
         for (String ingredient : recipe.ingredients) {
@@ -126,5 +132,12 @@ public class RecipeBook extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle outState) {
         outState.putInt(KEY_SELECTED, selected);
         super.onSaveInstanceState(outState);
+    }
+
+    // Hide the status and navigation bars again after a pop-up or coming back to the app.
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) FullScreen.apply(this);
     }
 }

@@ -17,12 +17,9 @@
         style="@style/PixelText.Small"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/pixel_tag"
-        android:paddingLeft="8dp"
-        android:paddingRight="8dp"
         android:paddingTop="2dp"
         android:paddingBottom="2dp"
-        android:textColor="@color/book_paper"
+        android:textColor="@color/book_ink"
         android:textStyle="bold" />
 
     <TextView
@@ -31,12 +28,11 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="6dp"
-        android:background="@drawable/pixel_tag_cover"
-        android:paddingLeft="8dp"
-        android:paddingRight="8dp"
+        android:paddingLeft="4dp"
+        android:paddingRight="4dp"
         android:paddingTop="2dp"
         android:paddingBottom="2dp"
-        android:textColor="@color/book_cover_dark"
+        android:textColor="@color/action_gold"
         android:textStyle="bold" />
 
     <TextView

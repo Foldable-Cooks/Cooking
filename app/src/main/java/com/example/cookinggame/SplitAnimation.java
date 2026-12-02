@@ -4,10 +4,10 @@ import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.AnimationDrawable;
-import android.graphics.drawable.BitmapDrawable;
 import android.widget.ImageView;
 
 import androidx.annotation.DrawableRes;
+import androidx.core.content.ContextCompat;
 
 /**
  * Plays a fruit's "cut open in the middle" animation from a strip of 10 frames
@@ -35,14 +35,27 @@ public final class SplitAnimation {
         int total = 0;
         for (int i = 0; i < frames; i++) {
             Bitmap frame = Bitmap.createBitmap(strip, i * frameWidth, 0, frameWidth, strip.getHeight());
-            BitmapDrawable drawable = new BitmapDrawable(res, frame);
-            drawable.setFilterBitmap(false); // keep pixels sharp
-            animation.addFrame(drawable, FRAME_MS[i]);
+            animation.addFrame(PixelArt.crisp(frame), FRAME_MS[i]);
             total += FRAME_MS[i];
         }
 
         view.setImageDrawable(animation);
         animation.start();
         return total;
+    }
+
+    private static final int PICTURE_MS = 300;
+
+    /** Shows each picture in turn (kept crisp) and returns how long that takes in ms. */
+    public static int playPictures(ImageView view, @DrawableRes int[] pictures) {
+        AnimationDrawable animation = new AnimationDrawable();
+        animation.setOneShot(true);
+        for (int res : pictures) {
+            animation.addFrame(PixelArt.crisp(
+                    ContextCompat.getDrawable(view.getContext(), res)), PICTURE_MS);
+        }
+        view.setImageDrawable(animation);
+        animation.start();
+        return PICTURE_MS * pictures.length;
     }
 }

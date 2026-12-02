@@ -4,6 +4,16 @@
     <!-- Recipe book -->
     <string name="recipes_title">RECIPES</string>
     <string name="recipes_subtitle">Pick a page!</string>
+
+    <!-- Hidden settings (gear in the top left of the recipe list) -->
+    <string name="settings_open">Settings</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_test_controls">Test controls</string>
+    <string name="settings_test_controls_about">Shows a button at the bottom right of the cooking station that cuts, folds or shakes for you, so you can test without moving the phone.</string>
+    <string name="settings_done">Done</string>
+    <string name="test_cut">CUT</string>
+    <string name="test_fold">FOLD</string>
+    <string name="test_shake">SHAKE</string>
     <string name="ingredients_header">INGREDIENTS</string>
     <string name="steps_header">STEPS</string>
     <string name="start_cooking">START COOKING!</string>
@@ -27,6 +37,7 @@
     <string name="kitchen_ingredients">INGREDIENTS</string>
     <string name="kitchen_not_needed">Not needed for this step!</string>
     <string name="kitchen_already_added">Already added!</string>
+    <string name="kitchen_missed">Missed! -%1$d</string>
     <string name="kitchen_nice">Nice!</string>
     <string name="kitchen_fold_to_split">Fold your phone, then open it again!</string>
     <string name="station_picture">Workstation</string>
